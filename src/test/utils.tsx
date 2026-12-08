@@ -1,11 +1,22 @@
-import { render } from '@testing-library/react'
-import { BrowserRouter } from 'react-router-dom'
+import type { ReactElement, ReactNode } from 'react'
+import { render, type RenderOptions } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { I18nextProvider } from 'react-i18next'
+import i18n from '../i18n'
 import { ThemeProvider } from '../contexts/ThemeContext'
 
+export interface RenderWithProvidersOptions
+  extends Omit<RenderOptions, 'wrapper'> {
+  initialEntries?: string[]
+}
+
 // Create a custom render function that includes providers
-export function renderWithProviders(ui, options = {}) {
-  const { initialEntries: _initialEntries = ['/'], ...renderOptions } = options
+export function renderWithProviders(
+  ui: ReactElement,
+  options: RenderWithProvidersOptions = {}
+) {
+  const { initialEntries = ['/'], ...renderOptions } = options
 
   // Create a new QueryClient for each test
   const queryClient = new QueryClient({
@@ -13,18 +24,22 @@ export function renderWithProviders(ui, options = {}) {
       queries: {
         retry: false,
         staleTime: 0,
-        cacheTime: 0,
+        gcTime: 0,
       },
     },
   })
 
-  function Wrapper({ children }) {
+  function Wrapper({ children }: { children: ReactNode }) {
     return (
-      <ThemeProvider>
-        <QueryClientProvider client={queryClient}>
-          <BrowserRouter>{children}</BrowserRouter>
-        </QueryClientProvider>
-      </ThemeProvider>
+      <I18nextProvider i18n={i18n}>
+        <ThemeProvider>
+          <QueryClientProvider client={queryClient}>
+            <MemoryRouter initialEntries={initialEntries}>
+              {children}
+            </MemoryRouter>
+          </QueryClientProvider>
+        </ThemeProvider>
+      </I18nextProvider>
     )
   }
 

@@ -8,6 +8,12 @@ expect.extend(matchers)
 // Clean up after each test
 afterEach(() => {
   cleanup()
+  if (typeof window !== 'undefined' && window.localStorage?.clear) {
+    window.localStorage.clear()
+  }
+  if (typeof document !== 'undefined') {
+    document.documentElement.lang = 'en'
+  }
 })
 
 if (typeof Element !== 'undefined' && !Element.prototype.scrollIntoView) {

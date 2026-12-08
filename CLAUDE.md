@@ -1,28 +1,29 @@
 # Aadhya Web
 
-Frontend for the Aadhya platform — a React single-page application for assessments, activities, and multiple intelligences analysis. Supports multiple languages (English, Spanish, French, Hindi).
+Frontend for the Aadhya platform — a React single-page application for assessments, activities, and
+multiple intelligences analysis. Supports multiple languages (English, Spanish, French, Hindi).
 
 ## Tech Stack
 
-| Category | Technology |
-|----------|------------|
-| Runtime | Node.js 18+ |
-| Language | TypeScript 5.9 (strict mode) |
-| Package Manager | pnpm |
-| Framework | React 18 |
-| Build Tool | Vite 5 |
-| Routing | React Router 7 |
-| Server State | TanStack React Query 5 |
-| Forms | React Hook Form + Zod |
-| UI Components | Radix UI / Shadcn + Lucide icons |
-| Styling | Tailwind CSS 4 + PostCSS |
-| Charts | Recharts |
-| i18n | i18next (en, es, fr, hi) |
-| HTTP Client | Axios |
-| Date Utils | dayjs |
-| Testing | Vitest + React Testing Library |
-| Code Quality | ESLint + Prettier |
-| Containerization | Docker + Docker Compose + Nginx |
+| Category         | Technology                                                          |
+| ---------------- | ------------------------------------------------------------------- |
+| Runtime          | Node.js 18+                                                         |
+| Language         | TypeScript 5.9 (`strict: false`; tests excluded in `tsconfig.json`) |
+| Package Manager  | pnpm                                                                |
+| Framework        | React 19                                                            |
+| Build Tool       | Vite 5                                                              |
+| Routing          | React Router 7                                                      |
+| Server State     | TanStack React Query 5                                              |
+| Forms            | React Hook Form + Zod                                               |
+| UI Components    | Radix UI / Shadcn + Lucide icons                                    |
+| Styling          | Tailwind CSS 4 + PostCSS                                            |
+| Charts           | Recharts                                                            |
+| i18n             | i18next (en, es, fr, hi)                                            |
+| HTTP Client      | Axios                                                               |
+| Date Utils       | dayjs                                                               |
+| Testing          | Vitest + React Testing Library                                      |
+| Code Quality     | ESLint + Prettier                                                   |
+| Containerization | Docker + Docker Compose + Nginx                                     |
 
 ## Key Commands
 
@@ -37,7 +38,7 @@ pnpm test:coverage            # Coverage report
 pnpm test:ui                  # Vitest UI dashboard
 pnpm type-check               # TypeScript check without emitting
 pnpm lint:fix                 # Fix ESLint issues
-pnpm format:fix               # Fix Prettier formatting
+pnpm prettier:fix             # Fix Prettier formatting
 docker compose up              # Dev environment
 docker compose --profile prod up  # Production (Nginx)
 ```
@@ -80,15 +81,16 @@ nginx.conf                     # Production Nginx config (SPA fallback, caching,
 
 ## Routes
 
-| Path | Description | Auth |
-|------|-------------|------|
-| `/login` | Login page | Public |
-| `/` `/home` | Main landing page | Protected |
-| `/assessment/:id/start` | Assessment overview | Protected |
-| `/assessment/:id/activity/:activityId` | Activity/assessment page | Protected |
-| `/assessment/:id/thank-you` | Completion page | Protected |
-| `/pehachan` | Pehchan module | Protected |
-| `/sajag` | Sajag module | Protected |
+| Path                                   | Description                                                      | Auth      |
+| -------------------------------------- | ---------------------------------------------------------------- | --------- |
+| `/login`                               | Login page                                                       | Public    |
+| `/` `/home`                            | Main landing page                                                | Protected |
+| `/assessment/:id/start`                | Assessment overview                                              | Protected |
+| `/assessment/:id/activity/:activityId` | Activity/assessment page                                         | Protected |
+| `/assessment/:id/thank-you`            | Completion page                                                  | Protected |
+| `/pehachan`                            | Pehchan module                                                   | Protected |
+| `/lens`                                | Project A Lens assessment (server-authoritative `ZERO_FLOOR_V1`) | Protected |
+| `/sajag`                               | Sajag module                                                     | Protected |
 
 ## Environment Variables
 
@@ -107,6 +109,7 @@ Default API base: `http://localhost:3001/api/v1`
 Docker is already configured for both dev and production:
 
 - **Dev:** `Dockerfile.dev` — Node 18, hot reload on port 3000
-- **Prod:** `Dockerfile` — Multi-stage build (Node 18 compile → Nginx alpine), serves static assets on port 80
+- **Prod:** `Dockerfile` — Multi-stage build (Node 18 compile → Nginx alpine), serves static assets
+  on port 80
 - **Nginx:** SPA routing fallback, security headers, 1-year static asset caching
 - **Compose profiles:** default (dev), `dev`, `prod`

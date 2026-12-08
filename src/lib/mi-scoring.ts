@@ -202,10 +202,3 @@ export function validateAnswers(
     totalQuestions: allQuestionIds.length,
   }
 }
-
-export {
-  WEB_DEFAULT_BANDS,
-  pointsForCode,
-  bandForAvgCode,
-  computePreviewScore,
-} from './lens-scoring'

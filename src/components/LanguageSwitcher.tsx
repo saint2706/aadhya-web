@@ -10,8 +10,11 @@ const languages = [
 function LanguageSwitcher() {
   const { t, i18n } = useTranslation()
 
-  const changeLanguage = languageCode => {
+  const changeLanguage = (languageCode: string) => {
     i18n.changeLanguage(languageCode)
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = languageCode
+    }
   }
 
   const currentLanguage =

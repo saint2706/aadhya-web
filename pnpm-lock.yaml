@@ -111,6 +111,9 @@ importers:
         specifier: ^3.25.74
         version: 3.25.76
     devDependencies:
+      '@eslint/js':
+        specifier: 8.57.1
+        version: 8.57.1
       '@testing-library/jest-dom':
         specifier: ^6.6.3
         version: 6.6.3

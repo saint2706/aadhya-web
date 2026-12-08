@@ -120,7 +120,6 @@ export default function AssessmentActivities() {
     setDialogOpen(true)
   }
 
-
   const updateOption = (
     idx: number,
     field: keyof OptionFormItem,
@@ -156,10 +155,12 @@ export default function AssessmentActivities() {
         ATTRIBUTES.find(a => a.value === formData.attribute)?.label ||
         formData.attribute
 
-      const numberedOptions: ActivityOption[] = formData.options.map((o, idx) => ({
-        ...o,
-        value: idx + 1,
-      }))
+      const numberedOptions: ActivityOption[] = formData.options.map(
+        (o, idx) => ({
+          ...o,
+          value: idx + 1,
+        })
+      )
 
       const payload = {
         type: formData.type,
@@ -314,9 +315,7 @@ export default function AssessmentActivities() {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className='max-w-2xl max-h-[85vh] overflow-y-auto'>
           <DialogHeader>
-            <DialogTitle>
-              Add Activity
-            </DialogTitle>
+            <DialogTitle>Add Activity</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit} className='space-y-4'>
             <div className='space-y-2'>
@@ -395,7 +394,9 @@ export default function AssessmentActivities() {
                 <Label>Icon</Label>
                 <IconPicker
                   value={(formData.icon || undefined) as IconName | undefined}
-                  onValueChange={name => setFormData(f => ({ ...f, icon: name }))}
+                  onValueChange={name =>
+                    setFormData(f => ({ ...f, icon: name }))
+                  }
                 />
               </div>
             </div>
