@@ -1,5 +1,8 @@
 import { useQuery, UseQueryResult } from '@tanstack/react-query'
 import { axiosInstance } from '@/lib/axios'
+import { useChosenStudent } from '@/contexts/StudentContext'
+import { activitiesApi } from '@/services/activitiesApi'
+import { authService } from '@/services/authService'
 import { Activity, ApiResponse, Assessment } from '@/types'
 
 // Types
@@ -27,7 +30,8 @@ const ASSESSMENTS_KEYS = {
   list: () => [...ASSESSMENTS_KEYS.lists()] as const,
   details: () => [...ASSESSMENTS_KEYS.all, 'detail'] as const,
   detail: (id: string) => [...ASSESSMENTS_KEYS.details(), id] as const,
-  myResponses: () => ['responses', 'my-responses'] as const,
+  myResponses: (userId?: string, studentId?: string) =>
+    ['responses', 'my-responses', userId, studentId] as const,
 }
 
 // API Functions
@@ -41,13 +45,6 @@ const assessmentsApi = {
   fetchAssessmentById: async (assessmentId: string): Promise<Assessment> => {
     const response = await axiosInstance.get<ApiResponse<Assessment>>(
       `/v1/assessments/${assessmentId}`
-    )
-    return response.data.data
-  },
-
-  fetchMyResponses: async (): Promise<UserResponse[]> => {
-    const response = await axiosInstance.get<ApiResponse<UserResponse[]>>(
-      '/v1/responses/my-responses'
     )
     return response.data.data
   },
@@ -84,13 +81,17 @@ export const useAssessment = (
 }
 
 /**
- * Hook to fetch all responses for the current user
+ * Hook to fetch the current user's answers, about the chosen student if there is one
  * @returns Query result with user responses
  */
 export const useMyResponses = (): UseQueryResult<UserResponse[], Error> => {
+  const student = useChosenStudent()
   return useQuery({
-    queryKey: ASSESSMENTS_KEYS.myResponses(),
-    queryFn: assessmentsApi.fetchMyResponses,
+    queryKey: ASSESSMENTS_KEYS.myResponses(
+      authService.getUser()?.id,
+      student?.id
+    ),
+    queryFn: () => activitiesApi.fetchMyResponses(student?.id),
   })
 }
 

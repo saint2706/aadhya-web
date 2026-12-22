@@ -15,6 +15,7 @@ import {
 import { themeDot } from '@/lib/themeDot'
 import { Header, Footer, FluidLayout } from '@/components/sections'
 import { Dot } from '@/components/dots/Dot'
+import { NoStrengthsYet } from '@/components/charts/BandList'
 import { useTheme } from '@/contexts/ThemeContext'
 import { useKeyboardNavigation } from '@/hooks/useKeyboardNavigation'
 import type { FocusPosition } from '@/hooks/useKeyboardNavigation'
@@ -152,7 +153,7 @@ function PlanOverview() {
   const { theme, toggleTheme } = useTheme()
   const { data, isLoading, isError, error, refetch } = useIntelligenceScores()
 
-  const scores = data?.intelligences ?? {}
+  const scores = data?.ranking ?? {}
   const topIntelligences = getTopIntelligences(scores, 3)
   const skillMapping = getIntelligenceSkillMapping(scores, 3)
 
@@ -210,7 +211,7 @@ function PlanOverview() {
     if (topIntelligences.length === 0) return []
     const names = topIntelligences.map(t => DOMAIN_SHORT[t.domain] || t.domain)
     return [
-      `Here's a snapshot of your learning profile. You're strongest in ${names[0]}, ${names[1]}, and ${names[2]} — and each of these strengths opens up different skills and ways of thinking.`,
+      `Here's a snapshot of your learning profile. You're strongest in ${names.join(', ')} — and each of these strengths opens up different skills and ways of thinking.`,
       'The mindmap shows how your top intelligences branch out into the skills that come naturally to you. These are the areas where learning feels easiest and most rewarding.',
       'Use this as your starting point to explore teaching styles, career paths, and growth opportunities that are a natural fit.',
     ]
@@ -230,6 +231,8 @@ function PlanOverview() {
         message={error?.message || 'Failed to load profile data'}
         onRetry={() => refetch()}
       />
+    ) : topIntelligences.length === 0 ? (
+      <NoStrengthsYet />
     ) : (
       <OverviewChart topIntelligences={topIntelligences} skillMapping={skillMapping} />
     ),

@@ -14,6 +14,7 @@ import {
 import { themeDot } from '@/lib/themeDot'
 import { Header, Footer, FluidLayout } from '@/components/sections'
 import { Dot } from '@/components/dots/Dot'
+import { NoStrengthsYet } from '@/components/charts/BandList'
 import { useTheme } from '@/contexts/ThemeContext'
 import { useKeyboardNavigation } from '@/hooks/useKeyboardNavigation'
 import type { FocusPosition } from '@/hooks/useKeyboardNavigation'
@@ -150,6 +151,7 @@ function NsqfRoles() {
     hasError,
     errorMessage,
     handleRetry,
+    noStrengths,
     allNSQFRoles,
   } = useCareerData()
 
@@ -241,11 +243,13 @@ function NsqfRoles() {
     label: 'NSQF Roles',
     title: 'NSQF Qualification Levels',
     subtitle: 'Roles mapped to the National Skills Qualification Framework',
-    largeText: isLoading || hasError ? [] : buildLargeText(),
+    largeText: isLoading || hasError || noStrengths ? [] : buildLargeText(),
     media: isLoading ? (
       <LoadingContent />
     ) : hasError ? (
       <ErrorContent message={errorMessage} onRetry={handleRetry} />
+    ) : noStrengths ? (
+      <NoStrengthsYet />
     ) : (
       <NsqfChart allRoles={allNSQFRoles} theme={theme} />
     ),

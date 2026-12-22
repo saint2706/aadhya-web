@@ -15,11 +15,16 @@ import {
 import { themeDot } from '@/lib/themeDot'
 import { Header, Footer, FluidLayout } from '@/components/sections'
 import { Dot } from '@/components/dots/Dot'
+import { BandList } from '@/components/charts/BandList'
 import { useTheme } from '@/contexts/ThemeContext'
 import { useKeyboardNavigation } from '@/hooks/useKeyboardNavigation'
 import type { FocusPosition } from '@/hooks/useKeyboardNavigation'
 import type { DotData } from '@/types/dot'
-import { useIntelligenceScores } from '@/hooks/useProfileScores'
+import {
+  bandSummary,
+  clearStrengths,
+  useIntelligenceScores,
+} from '@/hooks/useProfileScores'
 import { getTopIntelligences } from '@/lib/mi-scoring'
 
 mermaid.initialize({
@@ -213,6 +218,7 @@ function TopStrengths() {
   ]
 
   const buildLargeText = (): string[] => {
+    if (data?.bands) return bandSummary(data.bands)
     if (topIntelligences.length === 0) return []
     return topIntelligences.map(({ domain, score }, index) => {
       const name = DOMAIN_SHORT[domain] || domain
@@ -236,6 +242,8 @@ function TopStrengths() {
         message={error?.message || 'Failed to load strengths data'}
         onRetry={() => refetch()}
       />
+    ) : data?.bands ? (
+      <BandList bands={clearStrengths(data.bands)} />
     ) : (
       <StrengthsChart topIntelligences={topIntelligences} />
     ),

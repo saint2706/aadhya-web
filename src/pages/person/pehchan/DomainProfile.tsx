@@ -20,12 +20,21 @@ import {
   Panel,
 } from '@/components/sections'
 import { Dot } from '@/components/dots/Dot'
+import { BandList } from '@/components/charts/BandList'
+import { useChosenStudent } from '@/contexts/StudentContext'
+import type { LensBand } from '@/services/educatorApi'
 import { useTheme } from '@/contexts/ThemeContext'
 import { useKeyboardNavigation } from '@/hooks/useKeyboardNavigation'
 import type { FocusPosition } from '@/hooks/useKeyboardNavigation'
 import type { DotData } from '@/types/dot'
 import type { DomainProfileConfig, ScoresQuery } from '@/types/domain-profile'
-import { toDisplayScores, topN, displayName } from '@/hooks/useProfileScores'
+import {
+  bandSummary,
+  clearStrengths,
+  toDisplayScores,
+  topN,
+  displayName,
+} from '@/hooks/useProfileScores'
 import { useMyResponses } from '@/hooks/useAssessments'
 import {
   extractNewScore,
@@ -99,10 +108,17 @@ function ErrorContent({
 export default function DomainProfile({
   config,
   scoresQuery,
+  bands,
+  hiddenMessage,
 }: {
   config: DomainProfileConfig
   scoresQuery: ScoresQuery
+  /** Shown in place of numbers. */
+  bands?: LensBand[]
+  /** Shown when the user may see neither numbers nor bands. */
+  hiddenMessage?: string
 }) {
+  const student = useChosenStudent()
   const navigate = useNavigate()
   const { attribute } = useParams<{ attribute?: string }>()
   const { theme, toggleTheme } = useTheme()
@@ -148,8 +164,13 @@ export default function DomainProfile({
   )
 
   const topStrengths = useMemo(
-    () => (displayScores ? topN(displayScores, 3) : []),
-    [displayScores]
+    () =>
+      displayScores
+        ? topN(displayScores, 3)
+        : clearStrengths(bands ?? []).map(b =>
+            displayName(b.legacyKey, config.domain)
+          ),
+    [displayScores, bands, config.domain]
   )
 
   const isLoading = scoreQuery.isLoading || responsesQuery.isLoading
@@ -249,6 +270,14 @@ export default function DomainProfile({
     { ...themeDot(theme, toggleTheme), isFocused: isFocused('header', 1) },
   ]
 
+  const attributeBand =
+    validAttribute &&
+    bands?.find(
+      b =>
+        displayName(b.legacyKey, config.domain) ===
+        displayName(validAttribute.value, config.domain)
+    )
+
   // Content dot
   const contentDot = useMemo((): DotData => {
     if (isLoading || hasError) {
@@ -265,6 +294,26 @@ export default function DomainProfile({
           <ErrorContent message={errorMessage} onRetry={handleRetry} />
         ),
         mediaDefaultSizes: [40, 60],
+        isFocused: isFocused('content', 0),
+      }
+    }
+
+    if (bands || hiddenMessage) {
+      const shown = attributeBand ? [attributeBand] : (bands ?? [])
+      return {
+        id: 'domain-bands',
+        icon: validAttribute?.icon ?? config.icon,
+        label: config.title,
+        title: validAttribute?.label ?? `Your ${config.title} Profile`,
+        largeText: hiddenMessage
+          ? [hiddenMessage]
+          : attributeBand
+            ? [`${attributeBand.bandLabel}: ${attributeBand.guidance}`]
+            : bandSummary(shown),
+        media: hiddenMessage ? undefined : <BandList bands={shown} />,
+        mediaDefaultSizes: [40, 60],
+        onClick: handleCycle,
+        buttonText: nextLabel,
         isFocused: isFocused('content', 0),
       }
     }
@@ -326,7 +375,9 @@ export default function DomainProfile({
     }
 
     // Last 10 responses sorted chronologically
-    const recent = [...attributeResponses]
+    const recent = attributeResponses
+      // Answers about a student come without scores
+      .filter(r => !student || (r.newScore ?? null) !== null)
       .sort(
         (a, b) =>
           new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
@@ -378,6 +429,10 @@ export default function DomainProfile({
     nextLabel,
     isFocused,
     theme,
+    student,
+    bands,
+    hiddenMessage,
+    attributeBand,
   ])
 
   // Panel stats
@@ -395,7 +450,9 @@ export default function DomainProfile({
           label: 'Top Strength',
           title: 'Top Strength',
           tinyText: topName,
-          smallText: `Your strongest area is ${topName}.`,
+          smallText: topStrengths[0]
+            ? `Your strongest area is ${topName}.`
+            : 'No clear strength to show.',
           isFocused: isFocused('content', 0, 'panel'),
         },
         {
@@ -420,7 +477,9 @@ export default function DomainProfile({
     }
 
     const attrDisplayName = displayName(validAttribute.value, config.domain)
-    const score = displayScores?.[attrDisplayName] ?? 0
+    const score = displayScores
+      ? `${displayScores[attrDisplayName] ?? 0}`
+      : (attributeBand?.bandLabel ?? '—')
     const count = attributeResponses.length
     const avgTime = count > 0 ? Math.round(count * 2.5) : 0
 
@@ -430,8 +489,8 @@ export default function DomainProfile({
         icon: BarChart3,
         label: 'Score',
         title: `${attrDisplayName} Score`,
-        tinyText: `${score}`,
-        smallText: `Current score: ${score}`,
+        tinyText: score,
+        smallText: displayScores ? `Current score: ${score}` : score,
         isFocused: isFocused('content', 0, 'panel'),
       },
       {
@@ -458,6 +517,7 @@ export default function DomainProfile({
     hasError,
     validAttribute,
     displayScores,
+    attributeBand,
     topStrengths,
     domainResponses,
     attributeResponses,

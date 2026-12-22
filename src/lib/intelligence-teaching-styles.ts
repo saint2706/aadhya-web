@@ -5,6 +5,8 @@
  * that work best for learners with high scores in each domain.
  */
 
+import { getTopIntelligences } from './mi-scoring'
+
 export type IntelligenceScores = Record<string, number>
 
 export interface IntelligenceTeachingStyleEntry {
@@ -117,11 +119,7 @@ export function getIntelligenceTeachingStyles(
     return []
   }
 
-  // Get top N intelligences
-  const sortedDomains = Object.entries(intelligenceScores)
-    .map(([domain, score]) => ({ domain, score: Number(score) }))
-    .sort((a, b) => b.score - a.score)
-    .slice(0, topN)
+  const sortedDomains = getTopIntelligences(intelligenceScores, topN)
 
   // Map each domain to its teaching styles
   return sortedDomains.map(({ domain, score }) => ({

@@ -15,11 +15,14 @@ import {
 import { themeDot } from '@/lib/themeDot'
 import { Header, Footer, FluidLayout } from '@/components/sections'
 import { Dot } from '@/components/dots/Dot'
+import { BandList } from '@/components/charts/BandList'
 import { useTheme } from '@/contexts/ThemeContext'
 import { useKeyboardNavigation } from '@/hooks/useKeyboardNavigation'
 import type { FocusPosition } from '@/hooks/useKeyboardNavigation'
 import type { DotData } from '@/types/dot'
 import {
+  bandSummary,
+  PHYSICAL_HIDDEN,
   useIntelligenceScores,
   usePhysicalScores,
   displayName,
@@ -252,12 +255,15 @@ function IntelligenceProfile() {
   ]
 
   const buildLargeText = (): string[] => {
+    if (intData?.bands) return [...bandSummary(intData.bands), PHYSICAL_HIDDEN]
     if (Object.keys(intScores).length === 0) return []
     const topIntNames = topIntelligences.map(
       t => DOMAIN_SHORT[t.domain]?.replace('.', '') || t.domain
     )
     const parts = [
-      `This chart maps your complete profile across both intelligence and physical domains. The blue branch shows your eight intelligences, and the green branch shows your physical abilities.`,
+      phyData?.physical
+        ? `This chart maps your complete profile across both intelligence and physical domains. The blue branch shows your eight intelligences, and the green branch shows your physical abilities.`
+        : PHYSICAL_HIDDEN,
       `Your strongest intelligences are ${topIntNames[0]}, ${topIntNames[1]}, and ${topIntNames[2]}. These are the thinking styles that come most naturally to you.`,
     ]
     if (topPhysical.length >= 3) {
@@ -288,6 +294,8 @@ function IntelligenceProfile() {
           phyRefetch()
         }}
       />
+    ) : intData?.bands ? (
+      <BandList bands={intData.bands} />
     ) : (
       <ProfileChart intelligenceScores={intScores} physicalScores={phyScores} />
     ),

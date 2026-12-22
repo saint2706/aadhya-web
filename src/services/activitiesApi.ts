@@ -47,13 +47,20 @@ export const activitiesApi = {
    * Submit an answer for an activity
    * @param activityId - The activity ID (UUID or numeric ID)
    * @param optionValue - The selected option value (1-5)
+   * @param personId - The student the answer is about; left out for your own answers
    * @returns Promise with submission response
    */
-  submitAnswer: async (activityId: string, optionValue: number, timeSpentSeconds?: number) => {
+  submitAnswer: async (
+    activityId: string,
+    optionValue: number,
+    timeSpentSeconds?: number,
+    personId?: string
+  ) => {
     const response = await axiosInstance.post('/v1/responses/submit-answer', {
       activityId,
       optionValue,
       ...(timeSpentSeconds !== undefined && { timeSpentSeconds }),
+      ...(personId && { personId }),
     })
     return response.data.data
   },
@@ -77,11 +84,13 @@ export const activitiesApi = {
   },
 
   /**
-   * Fetch all responses for the authenticated user
+   * Fetch the user's own answers: about themselves, or about the given student
    * @returns Promise with responses data
    */
-  fetchMyResponses: async () => {
-    const response = await axiosInstance.get('/v1/responses/my-responses')
+  fetchMyResponses: async (personId?: string) => {
+    const response = await axiosInstance.get('/v1/responses/my-responses', {
+      params: { personId },
+    })
     return response.data.data || response.data
   },
 }

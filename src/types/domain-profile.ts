@@ -1,5 +1,4 @@
 import type { LucideIcon } from 'lucide-react'
-import type { UseQueryResult } from '@tanstack/react-query'
 
 export interface DomainProfileConfig {
   domain: 'intelligence' | 'physical'
@@ -10,4 +9,10 @@ export interface DomainProfileConfig {
   attributes: { value: string; label: string; icon?: LucideIcon }[]
 }
 
-export type ScoresQuery = UseQueryResult<Record<string, number> | undefined, Error>
+export interface ScoresQuery {
+  data?: Record<string, number>
+  isLoading: boolean
+  isError: boolean
+  error: Error | null
+  refetch: () => unknown
+}

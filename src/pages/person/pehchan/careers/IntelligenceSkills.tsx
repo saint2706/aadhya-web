@@ -14,6 +14,7 @@ import {
 import { themeDot } from '@/lib/themeDot'
 import { Header, Footer, FluidLayout } from '@/components/sections'
 import { Dot } from '@/components/dots/Dot'
+import { NoStrengthsYet } from '@/components/charts/BandList'
 import { useTheme } from '@/contexts/ThemeContext'
 import { useKeyboardNavigation } from '@/hooks/useKeyboardNavigation'
 import type { FocusPosition } from '@/hooks/useKeyboardNavigation'
@@ -136,6 +137,7 @@ function IntelligenceSkills() {
     hasError,
     errorMessage,
     handleRetry,
+    noStrengths,
     intelligenceSkillMapping,
   } = useCareerData()
 
@@ -210,11 +212,13 @@ function IntelligenceSkills() {
     label: 'Intelligence Skills',
     title: 'Intelligence to Skills Mapping',
     subtitle: 'Skills derived from your top intelligence domains',
-    largeText: isLoading || hasError ? [] : buildLargeText(),
+    largeText: isLoading || hasError || noStrengths ? [] : buildLargeText(),
     media: isLoading ? (
       <LoadingContent />
     ) : hasError ? (
       <ErrorContent message={errorMessage} onRetry={handleRetry} />
+    ) : noStrengths ? (
+      <NoStrengthsYet />
     ) : (
       <MindmapChart mapping={intelligenceSkillMapping} theme={theme} />
     ),

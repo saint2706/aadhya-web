@@ -15,12 +15,18 @@ const config: DomainProfileConfig = {
 
 function Intelligence() {
   const query = useIntelligenceScores()
-  const scoresQuery = {
+  const scoresQuery: ScoresQuery = {
     ...query,
-    data: query.data?.intelligences,
-  } as ScoresQuery
+    data: query.data?.intelligences ?? undefined,
+  }
 
-  return <DomainProfile config={config} scoresQuery={scoresQuery} />
+  return (
+    <DomainProfile
+      config={config}
+      scoresQuery={scoresQuery}
+      bands={query.data?.bands}
+    />
+  )
 }
 
 export default Intelligence

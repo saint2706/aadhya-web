@@ -24,6 +24,7 @@ import Presentation from '../pages/common/Presentation'
 import Vision from '../pages/person/Vision'
 import NotFound from '../pages/common/NotFound'
 import ProtectedRoute from '../components/auth/ProtectedRoute'
+import StudentGate from '../components/auth/StudentGate'
 import EducatorRoute from '../components/auth/EducatorRoute'
 import AdminRoute from '../components/auth/AdminRoute'
 import DashboardLayout from '../components/layouts/DashboardLayout'
@@ -122,7 +123,9 @@ function AppRouter() {
         path='/assessment/:assessmentId/start'
         element={
           <ProtectedRoute>
-            <AssessmentStart />
+            <StudentGate answering>
+              <AssessmentStart />
+            </StudentGate>
           </ProtectedRoute>
         }
       />
@@ -131,7 +134,9 @@ function AppRouter() {
         path='/assessment/:assessmentId/activity/:activityId'
         element={
           <ProtectedRoute>
-            <Activities />
+            <StudentGate answering>
+              <Activities />
+            </StudentGate>
           </ProtectedRoute>
         }
       />
@@ -140,7 +145,9 @@ function AppRouter() {
         path='/assessment/:assessmentId/thank-you'
         element={
           <ProtectedRoute>
-            <AssessmentThankYou />
+            <StudentGate answering>
+              <AssessmentThankYou />
+            </StudentGate>
           </ProtectedRoute>
         }
       />
@@ -157,7 +164,9 @@ function AppRouter() {
         path='/pehachan/dashboard'
         element={
           <ProtectedRoute>
-            <PehchanDashboard />
+            <StudentGate>
+              <PehchanDashboard />
+            </StudentGate>
           </ProtectedRoute>
         }
       />
@@ -165,7 +174,9 @@ function AppRouter() {
         path='/pehachan/dashboard/stats'
         element={
           <ProtectedRoute>
-            <PehchanStats />
+            <StudentGate>
+              <PehchanStats />
+            </StudentGate>
           </ProtectedRoute>
         }
       />
@@ -173,7 +184,9 @@ function AppRouter() {
         path='/pehachan/dashboard/careers'
         element={
           <ProtectedRoute>
-            <CareersOverview />
+            <StudentGate>
+              <CareersOverview />
+            </StudentGate>
           </ProtectedRoute>
         }
       />
@@ -181,7 +194,9 @@ function AppRouter() {
         path='/pehachan/dashboard/careers/intelligence-skills'
         element={
           <ProtectedRoute>
-            <IntelligenceSkills />
+            <StudentGate>
+              <IntelligenceSkills />
+            </StudentGate>
           </ProtectedRoute>
         }
       />
@@ -189,7 +204,9 @@ function AppRouter() {
         path='/pehachan/dashboard/careers/skills-vocations'
         element={
           <ProtectedRoute>
-            <SkillsVocations />
+            <StudentGate>
+              <SkillsVocations />
+            </StudentGate>
           </ProtectedRoute>
         }
       />
@@ -197,7 +214,9 @@ function AppRouter() {
         path='/pehachan/dashboard/careers/nsqf-roles'
         element={
           <ProtectedRoute>
-            <NsqfRoles />
+            <StudentGate>
+              <NsqfRoles />
+            </StudentGate>
           </ProtectedRoute>
         }
       />
@@ -205,7 +224,9 @@ function AppRouter() {
         path='/pehachan/dashboard/plan'
         element={
           <ProtectedRoute>
-            <PlanOverview />
+            <StudentGate>
+              <PlanOverview />
+            </StudentGate>
           </ProtectedRoute>
         }
       />
@@ -213,7 +234,9 @@ function AppRouter() {
         path='/pehachan/dashboard/plan/overview'
         element={
           <ProtectedRoute>
-            <PlanOverview />
+            <StudentGate>
+              <PlanOverview />
+            </StudentGate>
           </ProtectedRoute>
         }
       />
@@ -221,7 +244,9 @@ function AppRouter() {
         path='/pehachan/dashboard/plan/strengths'
         element={
           <ProtectedRoute>
-            <PlanTopStrengths />
+            <StudentGate>
+              <PlanTopStrengths />
+            </StudentGate>
           </ProtectedRoute>
         }
       />
@@ -229,7 +254,9 @@ function AppRouter() {
         path='/pehachan/dashboard/plan/styles'
         element={
           <ProtectedRoute>
-            <PlanLearningStyles />
+            <StudentGate>
+              <PlanLearningStyles />
+            </StudentGate>
           </ProtectedRoute>
         }
       />
@@ -237,7 +264,9 @@ function AppRouter() {
         path='/pehachan/dashboard/plan/profile'
         element={
           <ProtectedRoute>
-            <PlanIntelligenceProfile />
+            <StudentGate>
+              <PlanIntelligenceProfile />
+            </StudentGate>
           </ProtectedRoute>
         }
       />
@@ -245,7 +274,9 @@ function AppRouter() {
         path='/pehachan/dashboard/plan/growth'
         element={
           <ProtectedRoute>
-            <PlanAllStrengths />
+            <StudentGate>
+              <PlanAllStrengths />
+            </StudentGate>
           </ProtectedRoute>
         }
       />
@@ -253,7 +284,9 @@ function AppRouter() {
         path='/pehachan/intelligence/:attribute?'
         element={
           <ProtectedRoute>
-            <PehchanIntelligence />
+            <StudentGate>
+              <PehchanIntelligence />
+            </StudentGate>
           </ProtectedRoute>
         }
       />
@@ -261,7 +294,9 @@ function AppRouter() {
         path='/pehachan/physical/:attribute?'
         element={
           <ProtectedRoute>
-            <PehchanPhysical />
+            <StudentGate>
+              <PehchanPhysical />
+            </StudentGate>
           </ProtectedRoute>
         }
       />

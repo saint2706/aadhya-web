@@ -46,7 +46,7 @@ export function FluidLayout({
 
   return (
     <div
-      className={`h-screen w-screen overflow-hidden bg-background text-foreground ${className ?? ''}`}
+      className={`h-[calc(100vh-var(--top-bar,0px))] w-screen overflow-hidden bg-background text-foreground ${className ?? ''}`}
     >
       <a
         href='#main-content'

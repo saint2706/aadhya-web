@@ -1,10 +1,53 @@
 import { useQuery } from '@tanstack/react-query'
+import { useChosenStudent } from '@/contexts/StudentContext'
+import { ApiError } from '@/lib/axios'
 import { activitiesApi } from '@/services/activitiesApi'
-import type { IntelligencesResponse, PhysicalResponse } from '@/types'
+import { authService } from '@/services/authService'
+import { educatorApi, type LensBand } from '@/services/educatorApi'
 
-const PROFILE_KEYS = {
-  intelligence: ['profile', 'intelligence'] as const,
-  physical: ['profile', 'physical'] as const,
+export interface IntelligenceProfileData {
+  /** Scores to draw; null when the server gives bands instead. */
+  intelligences: Record<string, number> | null
+  bands?: LensBand[]
+  /** For picking strengths, never for display: only clear strengths when there are bands. */
+  ranking: Record<string, number>
+}
+
+export const PHYSICAL_HIDDEN =
+  'Physical scores are not shown to you. They have no bands yet, and only a URF administrator can see the numbers.'
+
+const BAND_ORDER = ['GREEN', 'AMBER', 'RED', 'UNDER_RESEARCH']
+
+/** The server's top 3 can hold a weak area while few areas have a band. */
+export const clearStrengths = (bands: LensBand[]) =>
+  bands.filter(b => b.top3 && b.band !== 'RED')
+
+const isForbidden = (err: unknown) =>
+  err instanceof ApiError && err.status === 403
+
+async function fetchFromLens(
+  personId: string
+): Promise<IntelligenceProfileData> {
+  const { scoringModel, results } = await educatorApi.fetchLensResults(personId)
+  const ranked = (list: LensBand[]) =>
+    Object.fromEntries(list.map(b => [b.legacyKey, b.score ?? 0]))
+
+  // The old scoring has no real bands: show its numbers, or nothing
+  if (scoringModel === 'LEGACY_SUM') {
+    if (results.some(b => typeof b.score !== 'number')) {
+      throw new Error('Scores are not shown to parents with the old scoring.')
+    }
+    return { intelligences: ranked(results), ranking: ranked(results) }
+  }
+  return {
+    intelligences: null,
+    bands: [...results].sort(
+      (a, b) =>
+        BAND_ORDER.indexOf(a.band) - BAND_ORDER.indexOf(b.band) ||
+        (b.score ?? 0) - (a.score ?? 0)
+    ),
+    ranking: ranked(clearStrengths(results)),
+  }
 }
 
 /**
@@ -77,16 +120,51 @@ export function topN(scores: Record<string, number>, n: number): string[] {
     .map(([name]) => name)
 }
 
+/** Opening text for pages that show bands. */
+export function bandSummary(bands: LensBand[]): string[] {
+  const top = clearStrengths(bands).map(b =>
+    displayName(b.legacyKey, 'intelligence')
+  )
+  return [
+    top.length > 0
+      ? `Your clearest strengths so far: ${top.join(', ')}.`
+      : 'No clear strengths yet. More answers are needed first.',
+    'Each area has a band and a note about what it means.',
+  ]
+}
+
 export function useIntelligenceScores() {
-  return useQuery<IntelligencesResponse, Error>({
-    queryKey: PROFILE_KEYS.intelligence,
-    queryFn: () => activitiesApi.fetchIntelligences(),
+  const student = useChosenStudent()
+  const userId = authService.getUser()?.id
+  return useQuery<IntelligenceProfileData, Error>({
+    queryKey: ['profile', 'intelligence', userId, student?.id],
+    queryFn: async () => {
+      if (student) return fetchFromLens(student.id)
+      try {
+        const { intelligences } = await activitiesApi.fetchIntelligences()
+        return { intelligences, ranking: intelligences }
+      } catch (err) {
+        // The new scoring keeps raw scores from everyone but URF admins
+        if (isForbidden(err) && userId) return fetchFromLens(userId)
+        throw err
+      }
+    },
   })
 }
 
+/** `physical` is null when the server does not show these scores to the user. */
 export function usePhysicalScores() {
-  return useQuery<PhysicalResponse, Error>({
-    queryKey: PROFILE_KEYS.physical,
-    queryFn: () => activitiesApi.fetchPhysical(),
+  const student = useChosenStudent()
+  return useQuery<{ physical: Record<string, number> | null }, Error>({
+    queryKey: ['profile', 'physical', authService.getUser()?.id, student?.id],
+    queryFn: async () => {
+      if (student) return { physical: null }
+      try {
+        return await activitiesApi.fetchPhysical()
+      } catch (err) {
+        if (isForbidden(err)) return { physical: null }
+        throw err
+      }
+    },
   })
 }

@@ -15,6 +15,7 @@ import {
 import { themeDot } from '@/lib/themeDot'
 import { Header, Footer, FluidLayout } from '@/components/sections'
 import { Dot } from '@/components/dots/Dot'
+import { NoStrengthsYet } from '@/components/charts/BandList'
 import { useTheme } from '@/contexts/ThemeContext'
 import { useKeyboardNavigation } from '@/hooks/useKeyboardNavigation'
 import type { FocusPosition } from '@/hooks/useKeyboardNavigation'
@@ -179,7 +180,7 @@ function LearningStyles() {
   const { theme, toggleTheme } = useTheme()
   const { data, isLoading, isError, error, refetch } = useIntelligenceScores()
 
-  const scores = data?.intelligences ?? {}
+  const scores = data?.ranking ?? {}
   const teachingStyles = getIntelligenceTeachingStyles(scores, 3)
 
   const handleActivate = useCallback(
@@ -264,6 +265,8 @@ function LearningStyles() {
         message={error?.message || 'Failed to load learning styles'}
         onRetry={() => refetch()}
       />
+    ) : teachingStyles.length === 0 ? (
+      <NoStrengthsYet />
     ) : (
       <StylesChart teachingStyles={teachingStyles} />
     ),

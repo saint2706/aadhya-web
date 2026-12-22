@@ -7,6 +7,23 @@ export interface Child {
   yob: number
   role: string
   createdAt: string
+  /** False for old links, which are listed but give no rights. */
+  hasAccess?: boolean
+}
+
+/** One intelligence from the Lens results; `score` only for people who may see it. */
+export interface LensBand {
+  legacyKey: string
+  band: string
+  bandLabel: string
+  guidance: string
+  top3: boolean
+  score?: number | null
+}
+
+export interface LensResults {
+  scoringModel: 'LEGACY_SUM' | 'EVIDENCE_STEP'
+  results: LensBand[]
 }
 
 /** Lens report; the server leaves out numbers and bands the viewer may not see. */
@@ -36,6 +53,11 @@ export const educatorApi = {
 
   fetchLensReport: async (personId: string): Promise<LensReport> => {
     const response = await axiosInstance.get(`/v1/lens/${personId}/report`)
+    return response.data.data ?? response.data
+  },
+
+  fetchLensResults: async (personId: string): Promise<LensResults> => {
+    const response = await axiosInstance.get(`/v1/lens/${personId}/results`)
     return response.data.data ?? response.data
   },
 

@@ -25,7 +25,7 @@ const DOMAIN_SHORT_NAME: Record<string, string> = {
 
 export function useCareerData() {
   const intQuery = useIntelligenceScores()
-  const scores = intQuery.data?.intelligences ?? null
+  const scores = intQuery.data?.ranking ?? null
 
   const topIntelligences = useMemo(() => {
     if (!scores) return []
@@ -92,6 +92,7 @@ export function useCareerData() {
     hasError: intQuery.isError,
     errorMessage: intQuery.error?.message || 'Failed to load career data',
     handleRetry,
+    noStrengths: !!scores && Object.keys(scores).length === 0,
     scores,
     topIntelligences,
     intelligenceSkillMapping,

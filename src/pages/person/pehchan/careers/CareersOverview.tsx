@@ -14,6 +14,7 @@ import {
 import { themeDot } from '@/lib/themeDot'
 import { Header, Footer, FluidLayout } from '@/components/sections'
 import { Dot } from '@/components/dots/Dot'
+import { NoStrengthsYet } from '@/components/charts/BandList'
 import { useTheme } from '@/contexts/ThemeContext'
 import { useKeyboardNavigation } from '@/hooks/useKeyboardNavigation'
 import type { FocusPosition } from '@/hooks/useKeyboardNavigation'
@@ -168,6 +169,7 @@ function CareersOverview() {
     hasError,
     errorMessage,
     handleRetry,
+    noStrengths,
     intelligenceSkillMapping,
     skillsVocationalMapping,
     rolesByIntelligence,
@@ -249,11 +251,13 @@ function CareersOverview() {
     label: 'Careers',
     title: 'Career Pathways Overview',
     subtitle: 'How your intelligences connect to career opportunities',
-    largeText: isLoading || hasError ? [] : buildLargeText(),
+    largeText: isLoading || hasError || noStrengths ? [] : buildLargeText(),
     media: isLoading ? (
       <LoadingContent />
     ) : hasError ? (
       <ErrorContent message={errorMessage} onRetry={handleRetry} />
+    ) : noStrengths ? (
+      <NoStrengthsYet />
     ) : (
       <OverviewChart
         intelligenceSkillMapping={intelligenceSkillMapping}

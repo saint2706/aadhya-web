@@ -12,6 +12,7 @@ import { Dot } from '@/components/dots/Dot'
 import { Media } from '@/components/blocks/content/Media'
 import { mapActivitiesToDotData } from '@/lib/mapActivityToPresentationItem'
 import type { ApiActivity } from '@/lib/mapActivityToPresentationItem'
+import { useChosenStudent } from '@/contexts/StudentContext'
 import { useSlideState } from '@/hooks/useSlideState'
 import { useTheme } from '@/contexts/ThemeContext'
 import {
@@ -35,6 +36,8 @@ export default function Activities() {
   const { assessmentId, activityId } = useParams<{ assessmentId: string; activityId: string }>()
   const navigate = useNavigate()
   const { theme, toggleTheme } = useTheme()
+  const studentId = useChosenStudent()?.id
+  const [saveError, setSaveError] = useState<string | null>(null)
 
   const [rawActivities, setRawActivities] = useState<ApiActivity[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -66,7 +69,7 @@ export default function Activities() {
         setError(null)
         const [activitiesRes, responsesRes] = await Promise.all([
           activitiesApi.fetchActivities(100, 1, assessmentId),
-          activitiesApi.fetchMyResponses(),
+          activitiesApi.fetchMyResponses(studentId),
         ])
         const data =
           (
@@ -94,7 +97,8 @@ export default function Activities() {
                 r.responseData?.optionValue !== null &&
                 r.responseData?.optionValue !== undefined
               ) {
-                saved[r.activityId] = r.responseData.optionValue
+                // Newest first: keep the latest answer to each question
+                saved[r.activityId] ??= r.responseData.optionValue
               }
             }
           )
@@ -108,7 +112,7 @@ export default function Activities() {
       }
     }
     load()
-  }, [assessmentId, reloadKey])
+  }, [assessmentId, reloadKey, studentId])
 
   const dotDataItems = useMemo(
     () => mapActivitiesToDotData(rawActivities),
@@ -116,7 +120,12 @@ export default function Activities() {
   )
 
   const { currentSlideIndex, goToSlide, nextSlide, isVisited, resetState } =
-    useSlideState(dotDataItems.length, `aadhya-activity-state-${assessmentId}`)
+    useSlideState(
+      dotDataItems.length,
+      studentId
+        ? `aadhya-activity-state-${assessmentId}-${studentId}`
+        : `aadhya-activity-state-${assessmentId}`
+    )
 
   // If a specific activityId was requested in the URL, jump to it once activities load
   const initialActivityIdRef = useRef(activityId ?? null)
@@ -156,12 +165,20 @@ export default function Activities() {
       setAnswers(prev => ({ ...prev, [activityId]: value }))
       setFocusRef.current?.({ section: 'content', zone: 'main', index: 0 })
       try {
-        await activitiesApi.submitAnswer(activityId, value, timeSpentSeconds)
+        await activitiesApi.submitAnswer(
+          activityId,
+          value,
+          timeSpentSeconds,
+          studentId
+        )
+        setSaveError(null)
       } catch (err) {
         console.error('Error submitting answer:', err)
+        setSaveError((err as Error).message)
+        setAnswers(({ [activityId]: _unsaved, ...saved }) => saved)
       }
     },
-    []
+    [studentId]
   )
 
   const handleComplete = useCallback(() => {
@@ -484,6 +501,14 @@ export default function Activities() {
 
   return (
     <NavigationProvider value={navContextValue}>
+      {saveError && (
+        <p
+          role='alert'
+          className='fixed inset-x-4 bottom-4 z-50 rounded-lg border border-destructive bg-background p-3 text-center text-destructive'
+        >
+          Your answer was not saved. {saveError}
+        </p>
+      )}
       <FluidLayout
         layoutId={`activities-${assessmentId}`}
         defaultSizes={ACTIVITY_FLUID_SIZES}
