@@ -1,6 +1,7 @@
 import type React from 'react'
 import { Navigate } from 'react-router-dom'
 import { authService } from '@/services/authService'
+import { isEducator } from '@/lib/roles'
 
 function EducatorRoute({ children }: { children: React.ReactNode }) {
   const isAuthenticated = authService.isAuthenticated()
@@ -10,7 +11,7 @@ function EducatorRoute({ children }: { children: React.ReactNode }) {
     return <Navigate to='/login' replace />
   }
 
-  if (user?.role !== 'educator') {
+  if (!isEducator(user?.role)) {
     return <Navigate to='/' replace />
   }
 

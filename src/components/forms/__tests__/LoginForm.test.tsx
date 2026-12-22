@@ -64,35 +64,41 @@ describe('LoginForm', () => {
     })
   })
 
-  it('submits valid credentials and navigates educator to dashboard', async () => {
-    const user = userEvent.setup()
-    vi.mocked(authService.login).mockResolvedValueOnce({} as never)
-    vi.mocked(authService.getUser).mockReturnValueOnce({
-      id: 'u1',
-      name: 'Educator',
-      yob: 1990,
-      username: 'educator1',
-      role: 'educator',
-    })
+  it.each(['TEACHER', 'FACILITATOR', 'educator'])(
+    'submits valid credentials and navigates %s to dashboard',
+    async role => {
+      const user = userEvent.setup()
+      vi.mocked(authService.login).mockResolvedValueOnce({} as never)
+      vi.mocked(authService.getUser).mockReturnValueOnce({
+        id: 'u1',
+        name: 'Educator',
+        yob: 1990,
+        username: 'educator1',
+        role,
+      })
 
-    render(
-      <Routes>
-        <Route path='/login' element={<LoginForm />} />
-        <Route path='/dashboard' element={<div>Educator Dashboard</div>} />
-      </Routes>,
-      { initialEntries: ['/login'] }
-    )
+      render(
+        <Routes>
+          <Route path='/login' element={<LoginForm />} />
+          <Route path='/dashboard' element={<div>Educator Dashboard</div>} />
+        </Routes>,
+        { initialEntries: ['/login'] }
+      )
 
-    await user.type(screen.getByLabelText(/username/i), 'educator1')
-    await user.type(screen.getByLabelText(/password/i), 'password123')
-    await user.click(screen.getByLabelText(/remember me/i))
-    await user.click(screen.getByRole('button', { name: /login/i }))
+      await user.type(screen.getByLabelText(/username/i), 'educator1')
+      await user.type(screen.getByLabelText(/password/i), 'password123')
+      await user.click(screen.getByLabelText(/remember me/i))
+      await user.click(screen.getByRole('button', { name: /login/i }))
 
-    await waitFor(() => {
-      expect(authService.login).toHaveBeenCalledWith('educator1', 'password123')
-      expect(screen.getByText('Educator Dashboard')).toBeInTheDocument()
-    })
-  })
+      await waitFor(() => {
+        expect(authService.login).toHaveBeenCalledWith(
+          'educator1',
+          'password123'
+        )
+        expect(screen.getByText('Educator Dashboard')).toBeInTheDocument()
+      })
+    }
+  )
 
   it('alerts error message when login fails', async () => {
     const user = userEvent.setup()

@@ -22,18 +22,6 @@ export const educatorApi = {
     return Array.isArray(result) ? result : []
   },
 
-  updateChild: async (
-    childId: string,
-    data: { name?: string; yob?: number }
-  ): Promise<Child> => {
-    const response = await axiosInstance.put(`/v1/persons/${childId}`, data)
-    return response.data.data ?? response.data
-  },
-
-  deleteChild: async (childId: string): Promise<void> => {
-    await axiosInstance.delete(`/v1/persons/${childId}`)
-  },
-
   fetchChildById: async (childId: string) => {
     const response = await axiosInstance.get(`/v1/persons/${childId}`)
     return response.data.data ?? response.data
