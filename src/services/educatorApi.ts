@@ -9,10 +9,17 @@ export interface Child {
   createdAt: string
 }
 
-export interface ChildStats {
-  totalResponses: number
-  averageScore: number
-  domains: Record<string, number>
+/** Lens report; the server leaves out numbers and bands the viewer may not see. */
+export interface LensReport {
+  totalActiveStatements: number
+  answeredCount?: number
+  domains: {
+    legacyKey: string
+    score: number | null
+    bandLabel: string | null
+    guidance: string | null
+    reCheckDue: boolean
+  }[]
 }
 
 export const educatorApi = {
@@ -27,23 +34,9 @@ export const educatorApi = {
     return response.data.data ?? response.data
   },
 
-  fetchChildStats: async (personId: string): Promise<ChildStats> => {
-    const response = await axiosInstance.get(
-      `/v1/responses/person/${personId}/stats`
-    )
-    return response.data.data || response.data
-  },
-
-  fetchChildResponses: async (personId: string) => {
-    const response = await axiosInstance.get(`/v1/responses/person/${personId}`)
-    return response.data.data || response.data
-  },
-
-  fetchChildIntelligences: async (personId: string) => {
-    const response = await axiosInstance.get(
-      `/v1/activities/intelligences/${personId}`
-    )
-    return response.data.data || response.data
+  fetchLensReport: async (personId: string): Promise<LensReport> => {
+    const response = await axiosInstance.get(`/v1/lens/${personId}/report`)
+    return response.data.data ?? response.data
   },
 
   fetchAssessments: async () => {

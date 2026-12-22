@@ -24,6 +24,8 @@ import { Badge } from '@/components/ui/badge'
 import { Textarea } from '@/components/ui/textarea'
 import { IconPicker } from '@/components/ui/icon-picker'
 import { EmojiPicker } from '@/components/ui/emoji-picker'
+import { isUrfAdmin } from '@/lib/roles'
+import { authService } from '@/services/authService'
 import { educatorApi } from '@/services/educatorApi'
 import { DOMAINS, ATTRIBUTES } from '@/constants/activity-constants'
 import type { Activity, ActivityOption } from '@/types/activities'
@@ -84,6 +86,8 @@ const emptyForm: FormData = {
 export default function AssessmentActivities() {
   const { assessmentId } = useParams<{ assessmentId: string }>()
   const navigate = useNavigate()
+  // The server lets only URF admins change activities
+  const canEdit = isUrfAdmin(authService.getUser()?.role)
   const [activities, setActivities] = useState<Activity[]>([])
   const [assessmentName, setAssessmentName] = useState('')
   const [loading, setLoading] = useState(true)
@@ -225,13 +229,17 @@ export default function AssessmentActivities() {
             {assessmentName}
           </h1>
           <p className='text-muted-foreground mt-1'>
-            Manage activities for this assessment.
+            {canEdit
+              ? 'Manage activities for this assessment.'
+              : 'Activities in this assessment. A URF administrator manages them.'}
           </p>
         </div>
-        <Button onClick={openAdd}>
-          <Plus className='size-4' />
-          Add Activity
-        </Button>
+        {canEdit && (
+          <Button onClick={openAdd}>
+            <Plus className='size-4' />
+            Add Activity
+          </Button>
+        )}
       </div>
 
       {activities.length === 0 ? (
@@ -239,10 +247,12 @@ export default function AssessmentActivities() {
           <p className='text-muted-foreground mb-4'>
             No activities in this assessment yet.
           </p>
-          <Button onClick={openAdd}>
-            <Plus className='size-4' />
-            Add first activity
-          </Button>
+          {canEdit && (
+            <Button onClick={openAdd}>
+              <Plus className='size-4' />
+              Add first activity
+            </Button>
+          )}
         </div>
       ) : (
         <div className='border rounded-lg'>
@@ -254,7 +264,9 @@ export default function AssessmentActivities() {
                 <TableHead>Attribute</TableHead>
                 <TableHead>Options</TableHead>
                 <TableHead>Media</TableHead>
-                <TableHead className='text-right'>Actions</TableHead>
+                {canEdit && (
+                  <TableHead className='text-right'>Actions</TableHead>
+                )}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -282,28 +294,30 @@ export default function AssessmentActivities() {
                         <span className='text-muted-foreground'>-</span>
                       )}
                     </TableCell>
-                    <TableCell className='text-right'>
-                      <div className='flex items-center justify-end gap-1'>
-                        <Button
-                          variant='ghost'
-                          size='icon-sm'
-                          onClick={() =>
-                            navigate(
-                              `/dashboard/assessments/${assessmentId}/activities/${activity.id}/edit`
-                            )
-                          }
-                        >
-                          <Pencil className='size-4' />
-                        </Button>
-                        <Button
-                          variant='ghost'
-                          size='icon-sm'
-                          onClick={() => handleDelete(activity)}
-                        >
-                          <Trash2 className='size-4 text-destructive' />
-                        </Button>
-                      </div>
-                    </TableCell>
+                    {canEdit && (
+                      <TableCell className='text-right'>
+                        <div className='flex items-center justify-end gap-1'>
+                          <Button
+                            variant='ghost'
+                            size='icon-sm'
+                            onClick={() =>
+                              navigate(
+                                `/dashboard/assessments/${assessmentId}/activities/${activity.id}/edit`
+                              )
+                            }
+                          >
+                            <Pencil className='size-4' />
+                          </Button>
+                          <Button
+                            variant='ghost'
+                            size='icon-sm'
+                            onClick={() => handleDelete(activity)}
+                          >
+                            <Trash2 className='size-4 text-destructive' />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    )}
                   </TableRow>
                 )
               })}

@@ -59,7 +59,11 @@ function AppRouter() {
         />
         <Route
           path='assessments/:assessmentId/activities/:activityId/edit'
-          element={<AdminActivityEditor />}
+          element={
+            <AdminRoute>
+              <AdminActivityEditor />
+            </AdminRoute>
+          }
         />
       </Route>
 
