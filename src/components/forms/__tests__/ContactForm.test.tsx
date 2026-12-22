@@ -1,11 +1,11 @@
 import { describe, it, expect, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { render } from '../../../test/utils.jsx'
+import { render } from '../../../test/utils'
 import ContactForm from '../ContactForm'
 
 describe('ContactForm', () => {
-  it('renders contact form with all fields', () => {
+  it('renders contact form with translated heading and all fields', () => {
     render(<ContactForm />)
 
     expect(
@@ -75,18 +75,18 @@ describe('ContactForm', () => {
     })
   })
 
-  it('submits form with valid data', async () => {
+  it('submits form with valid data and shows translated feedback', async () => {
     const user = userEvent.setup()
-
-    // Mock window.alert
     const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {})
 
     render(<ContactForm />)
 
-    const nameInput = screen.getByLabelText(/name/i)
-    const emailInput = screen.getByLabelText(/email/i)
-    const subjectInput = screen.getByLabelText(/subject/i)
-    const messageInput = screen.getByLabelText(/message/i)
+    const nameInput = screen.getByLabelText(/name/i) as HTMLInputElement
+    const emailInput = screen.getByLabelText(/email/i) as HTMLInputElement
+    const subjectInput = screen.getByLabelText(/subject/i) as HTMLInputElement
+    const messageInput = screen.getByLabelText(
+      /message/i
+    ) as HTMLTextAreaElement
     const submitButton = screen.getByRole('button', { name: /submit/i })
 
     await user.type(nameInput, 'John Doe')
@@ -98,10 +98,8 @@ describe('ContactForm', () => {
     )
     await user.click(submitButton)
 
-    // Check that submit button shows loading state
-    expect(screen.getByText(/submitting.../i)).toBeInTheDocument()
+    expect(screen.getByText(/submitting\.\.\./i)).toBeInTheDocument()
 
-    // Wait for form submission to complete
     await waitFor(
       () => {
         expect(alertSpy).toHaveBeenCalledWith('Form submitted successfully!')
@@ -109,7 +107,6 @@ describe('ContactForm', () => {
       { timeout: 2000 }
     )
 
-    // Check that form is reset after successful submission
     await waitFor(() => {
       expect(nameInput.value).toBe('')
       expect(emailInput.value).toBe('')

@@ -56,16 +56,15 @@ describe('TanStack Query Hooks', () => {
 
     it('should handle API errors', async () => {
       const mockError = new Error('API Error')
-      apiService.fetchUsers.mockRejectedValue(mockError)
+      vi.mocked(apiService.fetchUsers).mockRejectedValue(mockError)
 
-      const { result } = renderHook(() => useUsers(), { wrapper })
+      const { result } = renderHook(() => useUsers({ retry: false }), {
+        wrapper,
+      })
 
-      await waitFor(
-        () => {
-          expect(result.current.isError).toBe(true)
-        },
-        { timeout: 3000 }
-      )
+      await waitFor(() => {
+        expect(result.current.isError).toBe(true)
+      })
 
       expect(result.current.error).toEqual(mockError)
     })

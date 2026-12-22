@@ -49,7 +49,7 @@ export default [
             },
         },
         settings: {
-            react: { version: '18.2' },
+            react: { version: '19.0' },
             'import/resolver': {
                 node: {
                     extensions: ['.js', '.jsx', '.ts', '.tsx'],
@@ -220,6 +220,9 @@ export default [
     {
         files: ['**/*.test.{js,jsx,ts,tsx}', '**/*.spec.{js,jsx,ts,tsx}', '**/test/**/*.{js,jsx,ts,tsx}', 'src/test/**/*.{js,jsx,ts,tsx}'],
         languageOptions: {
+            parserOptions: {
+                project: null,
+            },
             globals: {
                 ...globals.jest,
                 ...globals.browser,

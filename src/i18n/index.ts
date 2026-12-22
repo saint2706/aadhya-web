@@ -23,6 +23,12 @@ const resources = {
   },
 } as const
 
+function syncDocumentLanguage(lang?: string) {
+  if (typeof document !== 'undefined' && lang) {
+    document.documentElement.lang = lang
+  }
+}
+
 i18n
   // Detect user language
   .use(LanguageDetector)
@@ -50,5 +56,10 @@ i18n
       useSuspense: false,
     },
   })
+
+syncDocumentLanguage(i18n.resolvedLanguage || i18n.language || 'en')
+i18n.on('languageChanged', lng => {
+  syncDocumentLanguage(lng)
+})
 
 export default i18n

@@ -106,7 +106,7 @@ function Pehchan() {
       .map(([domain, score]) => ({
         domain,
         displayName: getDomainDisplayName(domain),
-        score,
+        score: Number(score),
       }))
       .sort((a, b) => b.score - a.score)
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -18,6 +18,7 @@ import PlanLearningStyles from '../pages/person/pehchan/plan/LearningStyles'
 import PlanIntelligenceProfile from '../pages/person/pehchan/plan/IntelligenceProfile'
 import PlanAllStrengths from '../pages/person/pehchan/plan/AllStrengths'
 import Sajag from '../pages/person/Sajag'
+import LensAssessment from '../pages/person/LensAssessment'
 import Login from '../pages/common/Login'
 import Presentation from '../pages/common/Presentation'
 import Vision from '../pages/person/Vision'
@@ -233,6 +234,14 @@ function AppRouter() {
         element={
           <ProtectedRoute>
             <Sajag />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path='/lens'
+        element={
+          <ProtectedRoute>
+            <LensAssessment />
           </ProtectedRoute>
         }
       />

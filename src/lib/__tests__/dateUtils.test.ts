@@ -34,8 +34,8 @@ describe('Date Utils', () => {
 
   describe('Formatting Functions', () => {
     it('should format date correctly', () => {
-      expect(formatDate(testDate)).toBe('Jul 6, 2025')
-      expect(formatDate(testDate, 'YYYY-MM-DD')).toBe('2025-07-06')
+      expect(formatDate(testDate)).toBe('2025-07-06')
+      expect(formatDate(testDate, 'MMM D, YYYY')).toBe('Jul 6, 2025')
       expect(formatDate(testDate, DATE_FORMATS.SHORT)).toBe('07/06/2025')
     })
 

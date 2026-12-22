@@ -7,8 +7,101 @@ on:
     branches: [main, develop]
 
 jobs:
-  hello:
+  verify:
+    name: Type-Check, Test, Lint, Format & Build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - name: Hello World
-        run: echo "Hello World!"
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Enable corepack
+        run: corepack enable
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Type-check
+        run: pnpm run type-check
+
+      - name: Run unit tests
+        run: pnpm exec vitest run
+
+      - name: Build application
+        run: pnpm run build
+
+      - name: Check ESLint on Lens, repaired & test files
+        run: >-
+          pnpm exec eslint --max-warnings 0
+          src/lib/lens-student-id.ts
+          src/schemas/lens-assessment.ts
+          src/types/lens-instrument.ts
+          src/services/lensApi.ts
+          src/hooks/useLensAssessment.ts
+          src/pages/person/LensAssessment.tsx
+          src/lib/axios.ts
+          src/i18n/index.ts
+          src/components/LanguageSwitcher.tsx
+          src/router/AppRouter.tsx
+          src/hooks/useQueries.ts
+          src/components/ui/button.tsx
+          src/pages/educator/AssessmentActivities.tsx
+          src/pages/person/_archive/PehchanLegacy.tsx
+          src/pages/person/pehchan/Intelligence.tsx
+          src/pages/person/pehchan/Physical.tsx
+          src/test/setup.ts
+          src/test/utils.tsx
+          src/components/__tests__/LanguageSwitcher.test.tsx
+          src/components/__tests__/Navigation.test.tsx
+          src/components/forms/__tests__/ContactForm.test.tsx
+          src/components/forms/__tests__/LoginForm.test.tsx
+          src/hooks/__tests__/useQueries.test.tsx
+          src/lib/__tests__/axios.test.ts
+          src/lib/__tests__/dateUtils.test.ts
+          src/lib/__tests__/lens-student-id.test.ts
+          src/lib/__tests__/utils.test.ts
+          src/pages/__tests__/Home.test.tsx
+          src/pages/__tests__/LensAssessment.test.tsx
+          src/schemas/__tests__/lens-assessment.test.ts
+          src/schemas/formSchemas.test.ts
+
+      - name: Check Prettier on PR-touched files
+        run: >-
+          pnpm exec prettier --check
+          CLAUDE.md
+          src/lib/lens-student-id.ts
+          src/schemas/lens-assessment.ts
+          src/types/lens-instrument.ts
+          src/services/lensApi.ts
+          src/hooks/useLensAssessment.ts
+          src/pages/person/LensAssessment.tsx
+          src/lib/axios.ts
+          src/i18n/index.ts
+          src/components/LanguageSwitcher.tsx
+          src/router/AppRouter.tsx
+          src/hooks/useQueries.ts
+          src/components/ui/button.tsx
+          src/pages/educator/AssessmentActivities.tsx
+          src/pages/person/_archive/PehchanLegacy.tsx
+          src/pages/person/pehchan/Intelligence.tsx
+          src/pages/person/pehchan/Physical.tsx
+          src/test/setup.ts
+          src/test/utils.tsx
+          src/components/__tests__/LanguageSwitcher.test.tsx
+          src/components/__tests__/Navigation.test.tsx
+          src/components/forms/__tests__/ContactForm.test.tsx
+          src/components/forms/__tests__/LoginForm.test.tsx
+          src/hooks/__tests__/useQueries.test.tsx
+          src/lib/__tests__/axios.test.ts
+          src/lib/__tests__/dateUtils.test.ts
+          src/lib/__tests__/lens-student-id.test.ts
+          src/lib/__tests__/utils.test.ts
+          src/pages/__tests__/Home.test.tsx
+          src/pages/__tests__/LensAssessment.test.tsx
+          src/schemas/__tests__/lens-assessment.test.ts
+          src/schemas/formSchemas.test.ts

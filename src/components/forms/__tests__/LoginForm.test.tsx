@@ -1,17 +1,30 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { Route, Routes } from 'react-router-dom'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { render } from '../../../test/utils.jsx'
+import { render } from '../../../test/utils'
 import LoginForm from '../LoginForm'
+import { authService } from '../../../services/authService'
+
+vi.mock('../../../services/authService', () => ({
+  authService: {
+    login: vi.fn(),
+    getUser: vi.fn(() => ({ role: 'educator' })),
+  },
+}))
 
 describe('LoginForm', () => {
-  it('renders login form with all fields', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('renders login form with translated heading and all fields', () => {
     render(<LoginForm />)
 
     expect(
-      screen.getByRole('heading', { name: /login form/i })
+      screen.getByRole('heading', { name: /^login$/i })
     ).toBeInTheDocument()
-    expect(screen.getByLabelText(/email/i)).toBeInTheDocument()
+    expect(screen.getByLabelText(/username/i)).toBeInTheDocument()
     expect(screen.getByLabelText(/password/i)).toBeInTheDocument()
     expect(screen.getByLabelText(/remember me/i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /login/i })).toBeInTheDocument()
@@ -25,68 +38,81 @@ describe('LoginForm', () => {
     await user.click(submitButton)
 
     await waitFor(() => {
+      expect(screen.getByText(/username is required/i)).toBeInTheDocument()
       expect(
-        screen.getByText(/please enter a valid email address/i)
+        screen.getByText(/password must be at least 6 characters/i)
       ).toBeInTheDocument()
-      expect(screen.getByText(/password is required/i)).toBeInTheDocument()
     })
   })
 
-  it('shows validation error for invalid email', async () => {
+  it('shows validation error for short password', async () => {
     const user = userEvent.setup()
     render(<LoginForm />)
 
-    const emailInput = screen.getByLabelText(/email/i)
+    const usernameInput = screen.getByLabelText(/username/i)
     const passwordInput = screen.getByLabelText(/password/i)
     const submitButton = screen.getByRole('button', { name: /login/i })
 
-    await user.type(emailInput, 'invalid-email')
-    await user.type(passwordInput, 'password123')
+    await user.type(usernameInput, 'educator1')
+    await user.type(passwordInput, '123')
     await user.click(submitButton)
 
     await waitFor(() => {
       expect(
-        screen.getByText(/please enter a valid email address/i)
+        screen.getByText(/password must be at least 6 characters/i)
       ).toBeInTheDocument()
     })
   })
 
-  it('submits form with valid data', async () => {
+  it('submits valid credentials and navigates educator to dashboard', async () => {
     const user = userEvent.setup()
+    vi.mocked(authService.login).mockResolvedValueOnce({} as never)
+    vi.mocked(authService.getUser).mockReturnValueOnce({
+      id: 'u1',
+      name: 'Educator',
+      yob: 1990,
+      username: 'educator1',
+      role: 'educator',
+    })
 
-    // Mock window.alert
-    const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {})
-
-    render(<LoginForm />)
-
-    const emailInput = screen.getByLabelText(/email/i)
-    const passwordInput = screen.getByLabelText(/password/i)
-    const rememberMeCheckbox = screen.getByLabelText(/remember me/i)
-    const submitButton = screen.getByRole('button', { name: /login/i })
-
-    await user.type(emailInput, 'test@example.com')
-    await user.type(passwordInput, 'password123')
-    await user.click(rememberMeCheckbox)
-    await user.click(submitButton)
-
-    // Check that submit button shows loading state
-    expect(screen.getByText(/logging in.../i)).toBeInTheDocument()
-
-    // Wait for form submission to complete
-    await waitFor(
-      () => {
-        expect(alertSpy).toHaveBeenCalledWith('Login successful!')
-      },
-      { timeout: 2000 }
+    render(
+      <Routes>
+        <Route path='/login' element={<LoginForm />} />
+        <Route path='/dashboard' element={<div>Educator Dashboard</div>} />
+      </Routes>,
+      { initialEntries: ['/login'] }
     )
 
-    // Check that form is reset after successful submission
+    await user.type(screen.getByLabelText(/username/i), 'educator1')
+    await user.type(screen.getByLabelText(/password/i), 'password123')
+    await user.click(screen.getByLabelText(/remember me/i))
+    await user.click(screen.getByRole('button', { name: /login/i }))
+
     await waitFor(() => {
-      expect(emailInput.value).toBe('')
-      expect(passwordInput.value).toBe('')
-      expect(rememberMeCheckbox.checked).toBe(false)
+      expect(authService.login).toHaveBeenCalledWith('educator1', 'password123')
+      expect(screen.getByText('Educator Dashboard')).toBeInTheDocument()
+    })
+  })
+
+  it('alerts error message when login fails', async () => {
+    const user = userEvent.setup()
+    const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {})
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.mocked(authService.login).mockRejectedValueOnce(
+      new Error('Invalid credentials')
+    )
+
+    render(<LoginForm />)
+
+    await user.type(screen.getByLabelText(/username/i), 'educator1')
+    await user.type(screen.getByLabelText(/password/i), 'wrongpass')
+    await user.click(screen.getByRole('button', { name: /login/i }))
+
+    await waitFor(() => {
+      expect(alertSpy).toHaveBeenCalledWith('Invalid credentials')
     })
 
     alertSpy.mockRestore()
+    consoleSpy.mockRestore()
   })
 })

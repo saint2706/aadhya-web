@@ -4,13 +4,15 @@ import type { User, Post, Stats } from '@/types'
 
 // Custom hook for fetching users
 // Usage: const { data: users, isLoading, error } = useUsers()
-export const useUsers = (): UseQueryResult<User[], Error> => {
+export const useUsers = (options?: {
+  retry?: boolean | number
+}): UseQueryResult<User[], Error> => {
   return useQuery({
     queryKey: ['users'],
     queryFn: apiService.fetchUsers,
     staleTime: 5 * 60 * 1000, // 5 minutes
     gcTime: 10 * 60 * 1000, // 10 minutes (formerly cacheTime)
-    retry: 2,
+    retry: options?.retry ?? 2,
     retryDelay: (attemptIndex: number) =>
       Math.min(1000 * 2 ** attemptIndex, 30000),
   })

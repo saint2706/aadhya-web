@@ -2,7 +2,7 @@ import { Dumbbell } from 'lucide-react'
 import DomainProfile from './DomainProfile'
 import { usePhysicalScores } from '@/hooks/useProfileScores'
 import { ATTRIBUTES_BY_DOMAIN } from '@/constants/activity-constants'
-import type { DomainProfileConfig } from '@/types/domain-profile'
+import type { DomainProfileConfig, ScoresQuery } from '@/types/domain-profile'
 
 const config: DomainProfileConfig = {
   domain: 'physical',
@@ -18,7 +18,7 @@ function Physical() {
   const scoresQuery = {
     ...query,
     data: query.data?.physical,
-  } as ReturnType<typeof query> & { data: Record<string, number> | undefined }
+  } as ScoresQuery
 
   return <DomainProfile config={config} scoresQuery={scoresQuery} />
 }

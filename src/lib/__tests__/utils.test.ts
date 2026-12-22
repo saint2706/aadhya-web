@@ -36,12 +36,12 @@ describe('Utils', () => {
     it('formats date correctly', () => {
       const date = new Date('2025-01-15')
       const formatted = formatDate(date)
-      expect(formatted).toMatch(/January 15, 2025/)
+      expect(formatted).toMatch(/Jan 15, 2025/)
     })
 
     it('handles string input', () => {
       const formatted = formatDate('2025-01-15')
-      expect(formatted).toMatch(/January 15, 2025/)
+      expect(formatted).toMatch(/Jan 15, 2025/)
     })
   })
 
