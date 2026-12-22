@@ -4,21 +4,35 @@ import {
   LayoutDashboard,
   Users,
   ClipboardList,
+  History,
   LogOut,
   Menu,
   X,
 } from 'lucide-react'
 import { authService } from '@/services/authService'
+import { isUrfAdmin } from '@/lib/roles'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 
-const navItems = [
+const assessmentsItem = {
+  to: '/dashboard/assessments',
+  icon: ClipboardList,
+  label: 'Assessments',
+  end: false,
+}
+
+const educatorItems = [
   { to: '/dashboard', icon: LayoutDashboard, label: 'Home', end: true },
   { to: '/dashboard/children', icon: Users, label: 'Children', end: false },
+  assessmentsItem,
+]
+
+const adminItems = [
+  assessmentsItem,
   {
-    to: '/dashboard/assessments',
-    icon: ClipboardList,
-    label: 'Assessments',
+    to: '/admin/score-changes',
+    icon: History,
+    label: 'Score changes',
     end: false,
   },
 ]
@@ -27,6 +41,8 @@ export default function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const navigate = useNavigate()
   const user = authService.getUser()
+  const isAdmin = isUrfAdmin(user?.role)
+  const navItems = isAdmin ? adminItems : educatorItems
 
   const handleLogout = () => {
     authService.logout()
@@ -92,7 +108,9 @@ export default function DashboardLayout() {
               <p className='text-sm font-medium text-foreground truncate'>
                 {user?.name}
               </p>
-              <p className='text-xs text-muted-foreground truncate'>Educator</p>
+              <p className='text-xs text-muted-foreground truncate'>
+                {isAdmin ? 'URF administrator' : 'Educator'}
+              </p>
             </div>
           )}
           <button

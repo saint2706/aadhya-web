@@ -40,18 +40,39 @@ function AppRouter() {
     <Routes>
       <Route path='/login' element={<Login />} />
 
-      {/* Educator dashboard routes */}
+      {/* Educator dashboard routes; URF admins only get the assessments */}
       <Route
         path='/dashboard'
         element={
-          <EducatorRoute>
+          <EducatorRoute allowAdmin>
             <DashboardLayout />
           </EducatorRoute>
         }
       >
-        <Route index element={<Dashboard />} />
-        <Route path='children' element={<Children />} />
-        <Route path='children/:childId' element={<ChildProfile />} />
+        <Route
+          index
+          element={
+            <EducatorRoute>
+              <Dashboard />
+            </EducatorRoute>
+          }
+        />
+        <Route
+          path='children'
+          element={
+            <EducatorRoute>
+              <Children />
+            </EducatorRoute>
+          }
+        />
+        <Route
+          path='children/:childId'
+          element={
+            <EducatorRoute>
+              <ChildProfile />
+            </EducatorRoute>
+          }
+        />
         <Route path='assessments' element={<Assessments />} />
         <Route
           path='assessments/:assessmentId/activities'

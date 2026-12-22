@@ -112,9 +112,14 @@ export default function ScoreChanges() {
             Requests to change a student&apos;s score by hand.
           </p>
         </div>
-        <Button variant='outline' asChild>
-          <Link to='/'>Home</Link>
-        </Button>
+        <div className='flex gap-2'>
+          <Button variant='outline' asChild>
+            <Link to='/dashboard/assessments'>Assessments</Link>
+          </Button>
+          <Button variant='outline' asChild>
+            <Link to='/'>Home</Link>
+          </Button>
+        </div>
       </div>
 
       <div className='mb-6 max-w-sm space-y-2'>
