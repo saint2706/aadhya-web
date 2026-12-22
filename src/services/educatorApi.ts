@@ -22,11 +22,6 @@ export const educatorApi = {
     return Array.isArray(result) ? result : []
   },
 
-  addChild: async (data: { name: string; yob: number }): Promise<Child> => {
-    const response = await axiosInstance.post('/v1/persons/add-child', data)
-    return response.data.data ?? response.data
-  },
-
   updateChild: async (
     childId: string,
     data: { name?: string; yob?: number }

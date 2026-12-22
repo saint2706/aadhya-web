@@ -24,6 +24,7 @@ import Vision from '../pages/person/Vision'
 import NotFound from '../pages/common/NotFound'
 import ProtectedRoute from '../components/auth/ProtectedRoute'
 import EducatorRoute from '../components/auth/EducatorRoute'
+import AdminRoute from '../components/auth/AdminRoute'
 import DashboardLayout from '../components/layouts/DashboardLayout'
 import Dashboard from '../pages/educator/Dashboard'
 import Children from '../pages/educator/Children'
@@ -31,6 +32,7 @@ import ChildProfile from '../pages/educator/ChildProfile'
 import Assessments from '../pages/educator/Assessments'
 import AssessmentActivities from '../pages/educator/AssessmentActivities'
 import AdminActivityEditor from '../pages/educator/AdminActivityEditor'
+import ScoreChanges from '../pages/admin/ScoreChanges'
 
 function AppRouter() {
   return (
@@ -59,6 +61,15 @@ function AppRouter() {
           element={<AdminActivityEditor />}
         />
       </Route>
+
+      <Route
+        path='/admin/score-changes'
+        element={
+          <AdminRoute>
+            <ScoreChanges />
+          </AdminRoute>
+        }
+      />
 
       {/* Home page - main landing page after login */}
       <Route

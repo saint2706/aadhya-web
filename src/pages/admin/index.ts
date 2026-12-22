@@ -1,1 +1,1 @@
-// Admin pages placeholder
+export { default as ScoreChanges } from './ScoreChanges'

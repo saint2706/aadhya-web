@@ -28,7 +28,8 @@ function LoginForm() {
       await authService.login(data.username, data.password)
       reset()
       const user = authService.getUser()
-      navigate(user?.role === 'educator' ? '/dashboard' : '/')
+      if (user?.role === 'URF_ADMIN') navigate('/admin/score-changes')
+      else navigate(user?.role === 'educator' ? '/dashboard' : '/')
     } catch (error) {
       console.error('Login error:', error)
       alert(error.message || t('login.form.error') || 'Login failed')

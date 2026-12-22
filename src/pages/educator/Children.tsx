@@ -1,7 +1,7 @@
 import type React from 'react'
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Plus, Pencil, Trash2 } from 'lucide-react'
+import { Pencil, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Table,
@@ -47,12 +47,6 @@ export default function Children() {
     loadChildren()
   }, [loadChildren])
 
-  const openAdd = () => {
-    setEditing(null)
-    setFormData({ name: '', yob: '' })
-    setDialogOpen(true)
-  }
-
   const openEdit = (child: Child) => {
     setEditing(child)
     setFormData({ name: child.name, yob: String(child.yob) })
@@ -61,14 +55,13 @@ export default function Children() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!editing) return
     setSubmitting(true)
     try {
-      const payload = { name: formData.name, yob: Number(formData.yob) }
-      if (editing) {
-        await educatorApi.updateChild(editing.id, payload)
-      } else {
-        await educatorApi.addChild(payload)
-      }
+      await educatorApi.updateChild(editing.id, {
+        name: formData.name,
+        yob: Number(formData.yob),
+      })
       setDialogOpen(false)
       await loadChildren()
     } catch (err) {
@@ -98,26 +91,16 @@ export default function Children() {
 
   return (
     <div>
-      <div className='flex items-center justify-between mb-6'>
-        <div>
-          <h1 className='text-3xl font-bold text-foreground'>Children</h1>
-          <p className='text-muted-foreground mt-1'>
-            Manage children under your care.
-          </p>
-        </div>
-        <Button onClick={openAdd}>
-          <Plus className='size-4' />
-          Add Child
-        </Button>
+      <div className='mb-6'>
+        <h1 className='text-3xl font-bold text-foreground'>Children</h1>
+        <p className='text-muted-foreground mt-1'>
+          Manage children under your care.
+        </p>
       </div>
 
       {children.length === 0 ? (
         <div className='text-center py-20 border rounded-lg'>
-          <p className='text-muted-foreground mb-4'>No children added yet.</p>
-          <Button onClick={openAdd}>
-            <Plus className='size-4' />
-            Add your first child
-          </Button>
+          <p className='text-muted-foreground'>No children yet.</p>
         </div>
       ) : (
         <div className='border rounded-lg'>
@@ -173,11 +156,11 @@ export default function Children() {
         </div>
       )}
 
-      {/* Add / Edit Dialog */}
+      {/* Edit Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{editing ? 'Edit Child' : 'Add Child'}</DialogTitle>
+            <DialogTitle>Edit Child</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit} className='space-y-4'>
             <div className='space-y-2'>
@@ -216,7 +199,7 @@ export default function Children() {
                 Cancel
               </Button>
               <Button type='submit' disabled={submitting}>
-                {submitting ? 'Saving...' : editing ? 'Update' : 'Add'}
+                {submitting ? 'Saving...' : 'Update'}
               </Button>
             </DialogFooter>
           </form>
