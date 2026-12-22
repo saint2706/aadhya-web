@@ -1,0 +1,3 @@
+# Keeps pnpm from using a workspace in a parent folder
+packages:
+  - .
