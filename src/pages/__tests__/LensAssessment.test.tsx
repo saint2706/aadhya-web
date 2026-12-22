@@ -169,4 +169,39 @@ describe('LensAssessment Page Vertical Slice', () => {
       expect(screen.getByText(/36\/40 \(90%\) GREEN/i)).toBeInTheDocument()
     })
   })
+
+  it('shows bands without numbers when the server withholds them', async () => {
+    const user = userEvent.setup()
+    vi.mocked(lensApi.startAssessment).mockResolvedValueOnce({
+      id: '660e8400-e29b-41d4-a716-446655440001',
+      instrumentCode: 'EBA_OBS',
+      instrumentVersion: '1.0.0',
+      subjectPersonId: '550e8400-e29b-41d4-a716-446655440000',
+      respondentRole: 'PARENT',
+      observerCode: 'P-1',
+      language: 'en',
+      status: 'in_progress',
+      answers: {},
+    })
+    vi.mocked(lensApi.completeAssessment).mockResolvedValueOnce({
+      assessmentId: '660e8400-e29b-41d4-a716-446655440001',
+      status: 'completed',
+      completedAt: '2026-12-22T10:00:00Z',
+      scoring: {
+        instrument: 'EBA_OBS@1.0.0',
+        domains: [{ code: 'N', band: 'GREEN' }],
+      },
+    })
+
+    render(<LensAssessment />)
+    await user.click(
+      screen.getByRole('button', { name: /start lens assessment/i })
+    )
+    await user.click(
+      await screen.findByRole('button', { name: /complete assessment/i })
+    )
+
+    expect(await screen.findByText('GREEN')).toBeInTheDocument()
+    expect(screen.queryByText(/undefined|%|#|top 3/i)).not.toBeInTheDocument()
+  })
 })

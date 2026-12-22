@@ -361,9 +361,11 @@ export default function LensAssessment() {
       {scoringResult && (
         <section className='border rounded p-4 space-y-4'>
           <h2 className='text-xl font-semibold'>Lens Results</h2>
-          <p className='text-sm'>
-            Top 3 Intelligences: {scoringResult.top3.join(', ')}
-          </p>
+          {scoringResult.top3 && (
+            <p className='text-sm'>
+              Top 3 Intelligences: {scoringResult.top3.join(', ')}
+            </p>
+          )}
           <ul className='space-y-2'>
             {scoringResult.domains.map(domain => (
               <li
@@ -371,10 +373,12 @@ export default function LensAssessment() {
                 className='flex justify-between border-b pb-1 text-sm'
               >
                 <span>
-                  #{domain.rank} {domain.code}
+                  {domain.rank !== undefined && `#${domain.rank} `}
+                  {domain.code}
                 </span>
                 <span>
-                  {domain.points}/{domain.maxPoints} ({domain.pct}%){' '}
+                  {domain.points !== undefined &&
+                    `${domain.points}/${domain.maxPoints} (${domain.pct}%) `}
                   {domain.band ?? 'UNASSESSED'}
                 </span>
               </li>

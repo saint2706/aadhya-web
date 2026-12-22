@@ -92,28 +92,29 @@ export interface LensInstrumentPayload {
   items: InstrumentItem[]
 }
 
+/** Parents and students get only code and band. */
 export interface DomainScoreResult {
   code: DomainCode
-  points: number
-  maxPoints: number
-  pct: number
-  avgCode: number | null
+  points?: number
+  maxPoints?: number
+  pct?: number
+  avgCode?: number | null
   band: BandCode | null
-  rank: number
-  inTop3: boolean
-  answeredCount: number
-  totalItems: number
+  rank?: number
+  inTop3?: boolean
+  answeredCount?: number
+  totalItems?: number
 }
 
 export interface LensScoringResult {
   instrument: string
-  scoringRuleVersion: string
-  maxPointsPerDomain: number
+  scoringRuleVersion?: string
+  maxPointsPerDomain?: number
   domains: DomainScoreResult[]
-  top3: DomainCode[]
-  top3Tie: boolean
-  skippedCount: number
-  missingDisplayOrders: number[]
+  top3?: DomainCode[]
+  top3Tie?: boolean
+  skippedCount?: number
+  missingDisplayOrders?: number[]
 }
 
 export interface LensAssessmentRecord {

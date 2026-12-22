@@ -47,7 +47,6 @@ const openStudent = async () => {
 describe('ScoreChanges', () => {
   beforeEach(() => {
     vi.resetAllMocks()
-    window.history.pushState({}, '', '/')
     signInAs('URF_ADMIN')
     vi.mocked(adminApi.fetchPersons).mockResolvedValue([
       { id: 's1', name: 'Asha', username: 'asha', role: 'STUDENT' },
@@ -121,7 +120,6 @@ describe('ScoreChanges', () => {
     ['TEACHER', 'home page'],
   ])('AdminRoute sends %s to the %s', (role, text) => {
     signInAs(role)
-    window.history.pushState({}, '', '/admin/score-changes')
     render(
       <Routes>
         <Route
@@ -129,7 +127,8 @@ describe('ScoreChanges', () => {
           element={<AdminRoute>admin page</AdminRoute>}
         />
         <Route path='/' element='home page' />
-      </Routes>
+      </Routes>,
+      { initialEntries: ['/admin/score-changes'] }
     )
     expect(screen.getByText(text)).toBeTruthy()
   })
